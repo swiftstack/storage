@@ -1,4 +1,3 @@
-import Log
 import HTTP
 
 final class HTTPServer {
@@ -51,7 +50,7 @@ final class HTTPServer {
                 status: .badRequest,
                 body: Error(error))
         case let error as Storage.ContainerError:
-            await Log.error("[http] storage error: \(error)")
+            logger.error("[http] storage error: \(error)")
             return try Response(
                 status: .badRequest,
                 body: Error(error))
@@ -61,10 +60,10 @@ final class HTTPServer {
             case .missingDecoder: return Response(status: .badRequest)
             }
         case let error as DecodingError:
-            await Log.error("[http] decoding error: \(error)")
+            logger.error("[http] decoding error: \(error)")
             return Response(status: .badRequest)
         default:
-            await Log.error("[http] unhandled exception: \(error)")
+            logger.error("[http] unhandled exception: \(error)")
             return Response(status: .internalServerError)
         }
     }

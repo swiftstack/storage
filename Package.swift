@@ -16,15 +16,25 @@ let package = Package(
             targets: ["Storage"]),
     ],
     dependencies: [
-        .package(name: "Event"),
-        .package(name: "Time"),
-        .package(name: "IPC"),
-        .package(name: "FileSystem"),
-        .package(name: "MessagePack"),
-        .package(name: "JSON"),
-        .package(name: "HTTP"),
-        .package(name: "Log"),
-        .package(name: "Test"),
+        .package(
+            name: "Event"),
+        .package(
+            name: "Time"),
+        .package(
+            name: "IPC"),
+        .package(
+            name: "FileSystem"),
+        .package(
+            name: "MessagePack"),
+        .package(
+            name: "JSON"),
+        .package(
+            name: "HTTP"),
+        .package(
+            url: "https://github.com/apple/swift-log.git",
+            from: "1.0.0"),
+        .package(
+            name: "Test"),
     ],
     targets: [
         .target(
@@ -36,7 +46,7 @@ let package = Package(
                 .product(name: "FileSystem", package: "filesystem"),
                 .product(name: "MessagePack", package: "messagepack"),
                 .product(name: "HTTP", package: "http"),
-                .product(name: "Log", package: "log"),
+                .product(name: "Logging", package: "swift-log"),
             ],
             swiftSettings: swift6),
         .target(

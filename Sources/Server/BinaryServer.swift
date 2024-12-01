@@ -1,4 +1,3 @@
-import Log
 import Stream
 import Network
 import FileSystem
@@ -71,6 +70,6 @@ final class BinaryServer {
     }
 
     func onError(_ error: Swift.Error) async {
-        await Log.critical(String(describing: error))
+        logger.critical("\(error)")
     }
 }

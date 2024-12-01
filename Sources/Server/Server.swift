@@ -1,4 +1,3 @@
-import Log
 import FileSystem
 
 @_exported import Storage
@@ -9,7 +8,7 @@ public class Server {
     var httpServer: HTTPServer?
 
     var onError: (Swift.Error) async -> Void = { error in
-        await Log.critical(String(describing: error))
+        logger.critical("\(error)")
     }
 
     enum Error: String, Swift.Error {

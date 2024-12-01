@@ -1,4 +1,3 @@
-import Log
 import IPC
 
 public actor SharedStorage {
@@ -27,11 +26,11 @@ public actor SharedStorage {
                     return
                 }
                 do {
-                    await Log.debug("writing log")
+                    logger.debug("writing log")
                     try await self.storage.writeLog()
                     await self.broadcast.dispatch(true)
                 } catch {
-                    await Log.error("can't write log: \(error)")
+                    logger.error("can't write log: \(error)")
                     await self.broadcast.dispatch(false)
                 }
             }
@@ -46,12 +45,12 @@ public actor SharedStorage {
         let success = await broadcast.wait()
 
         if Task.isCancelled {
-            await Log.error("the task was canceled")
+            logger.error("the task was canceled")
             return nil
         }
 
         guard success else {
-            await Log.error("the task failed")
+            logger.error("the task failed")
             return nil
         }
 
