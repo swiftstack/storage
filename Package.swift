@@ -19,8 +19,6 @@ let package = Package(
         .package(
             name: "Event"),
         .package(
-            name: "Time"),
-        .package(
             name: "IPC"),
         .package(
             name: "FileSystem"),
@@ -40,7 +38,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Storage"),
                 .product(name: "Event", package: "event"),
-                .product(name: "Time", package: "time"),
                 .product(name: "FileSystem", package: "filesystem"),
                 .product(name: "MessagePack", package: "messagepack"),
                 .product(name: "HTTP", package: "http"),
@@ -53,7 +50,6 @@ let package = Package(
                 .product(name: "IPC", package: "ipc"),
                 .product(name: "FileSystem", package: "filesystem"),
                 .product(name: "MessagePack", package: "messagepack"),
-                .product(name: "Time", package: "time"),
                 .product(name: "JSON", package: "json"),
             ],
             swiftSettings: swift6),
