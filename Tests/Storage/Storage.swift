@@ -1,13 +1,7 @@
-import Test
+import Testing
 import FileSystem
 
 @testable import Storage
-
-test("init") {
-    try await withTempPath { path in
-        _ = try Storage(at: path)
-    }
-}
 
 final class Class: Entity {
     let id: String
@@ -17,45 +11,49 @@ final class Class: Entity {
     }
 }
 
-test("ClassType") {
+@Test("ClassType")
+func classType() async throws {
     try await withTempPath { path in
         let storage = try Storage(at: path)
-        expect(throws: Storage.Error.invalidKind) {
+        #expect(throws: Storage.Error.invalidKind) {
             try storage.container(for: Class.self)
         }
     }
 }
 
-test("Storage") {
+@Test("Storage")
+func storage() async throws {
     try await withTempPath { path in
         let storage = try Storage(at: path)
         struct User: Entity {
             let id: String
         }
-        expect(storage.containers.count == 0)
+        #expect(storage.containers.count == 0)
         let users1 = try storage.container(for: User.self)
-        expect(storage.containers.count == 1)
+        #expect(storage.containers.count == 1)
         let users2 = try storage.container(for: User.self)
-        expect(storage.containers.count == 1)
+        #expect(storage.containers.count == 1)
         let pointer1 = Unmanaged.passUnretained(users1).toOpaque()
         let pointer2 = Unmanaged.passUnretained(users2).toOpaque()
-        expect(pointer1 == pointer2)
+        #expect(pointer1 == pointer2)
     }
 }
 
-test("storage.isDirty") {
+@Test("storage.isDirty")
+func storageIsDirty() async throws {
     try await withTempPath { path in
         let storage = try Storage(at: path)
         struct User: Entity {
             var id: String
         }
-        expect(storage.isDirty == false)
+        #expect(storage.isDirty == false)
         try storage.container(for: User.self).insert(User(id: "first"))
-        expect(storage.isDirty == true)
+        #expect(storage.isDirty == true)
     }
 }
 
-test("Container") {
+@Test("Container")
+func container() async throws {
     try await withTempPath { path in
         let storage = try Storage(at: path)
         struct User: Entity {
@@ -67,8 +65,6 @@ test("Container") {
         try storage.container(for: User.self).insert(User(name: "first"))
         let users = try storage.container(for: User.self)
         let user = users.get("first")
-        expect(user?.name == "first")
+        #expect(user?.name == "first")
     }
 }
-
-await run()

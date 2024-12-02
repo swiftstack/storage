@@ -1,9 +1,10 @@
-import Test
+import Testing
 import FileSystem
 
 @testable import Storage
 
-test("container write log") {
+@Test("container write log")
+func containerWriteLog() async throws {
     struct User: Entity, Equatable {
         let name: String
 
@@ -22,7 +23,7 @@ test("container write log") {
         let guest = User(name: "guest")
         let admin = User(name: "admin")
 
-        await scope {
+        #expect(throws: Never.self) {
             try container.insert(user)
             try container.insert(guest)
             try container.insert(admin)
@@ -31,21 +32,21 @@ test("container write log") {
                 guest.id: .delete,
                 admin.id: .delete,
             ]
-            expect(container.undo.items.count == expected.count)
+            #expect(container.undo.items.count == expected.count)
             for (key, value) in expected {
-                expect(container.undo.items[key] == value)
+                #expect(container.undo.items[key] == value)
             }
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             try await container.writeLog()
-            expect(container.undo.items.count == 0)
-            expect(container.remove(guest.id) == guest)
-            expect(container.undo.items.count == 1)
+            #expect(container.undo.items.count == 0)
+            #expect(container.remove(guest.id) == guest)
+            #expect(container.undo.items.count == 1)
             try await container.writeLog()
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let path = try path.appending("User")
             let file = try File(name: "log", at: path)
             let wal = try WAL.Reader<User>(from: file, decoder: TestCoder())
@@ -53,7 +54,7 @@ test("container write log") {
             while let next = try await wal.readNext() {
                 records.append(next)
             }
-            expect(records.sorted(by: id) == [
+            #expect(records.sorted(by: id) == [
                 .upsert(user),
                 .upsert(guest),
                 .upsert(admin),
@@ -63,7 +64,8 @@ test("container write log") {
     }
 }
 
-test("container recovery from log") {
+@Test("container recovery from log")
+func containerRecoveryFromLog() async throws {
     struct User: Entity, Equatable {
         let name: String
         var id: String {
@@ -83,7 +85,7 @@ test("container recovery from log") {
     ]
 
     try await withTempPath { path in
-        await scope {
+        await #expect(throws: Never.self) {
             let path = try path.appending("User")
             let file = try File(name: "log", at: path)
             let wal = try WAL.Writer<User>(to: file, encoder: TestCoder())
@@ -93,21 +95,22 @@ test("container recovery from log") {
             try await wal.flush()
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             try storage.register(User.self)
             try await storage.restore()
 
             let users = try storage.container(for: User.self)
-            expect(users.count == 2)
-            expect(users.get("guest") == nil)
+            #expect(users.count == 2)
+            #expect(users.get("guest") == nil)
             let user = users.get("user")
-            expect(user?.name == "user")
+            #expect(user?.name == "user")
         }
     }
 }
 
-test("container snapshot") {
+@Test("container snapshot")
+func containerSnapshot() async throws {
     struct User: Entity {
         let name: String
         var id: String {
@@ -116,7 +119,7 @@ test("container snapshot") {
     }
 
     try await withTempPath { path in
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             let container = try storage.container(for: User.self)
             try container.insert(User(name: "first"))
@@ -127,27 +130,28 @@ test("container snapshot") {
 
             let log = try File.Name("log")
             let dataPath = try path.appending("User")
-            expect(File.isExists(name: log, at: dataPath))
+            #expect(File.isExists(name: log, at: dataPath))
 
             try await storage.makeSnapshot()
 
             let snapshot = try File.Name("snapshot")
-            expect(File.isExists(name: snapshot, at: dataPath))
-            expect(!File.isExists(name: log, at: dataPath))
+            #expect(File.isExists(name: snapshot, at: dataPath))
+            #expect(!File.isExists(name: log, at: dataPath))
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             try storage.register(User.self)
             try await storage.restore()
 
             let users = try storage.container(for: User.self)
-            expect(users.count == 3)
+            #expect(users.count == 3)
         }
     }
 }
 
-test("container snapshot without wal") {
+@Test("container snapshot without wal")
+func containerSnapshotWithoutWAL() async throws {
     struct User: Entity {
         let name: String
         var id: String {
@@ -156,7 +160,7 @@ test("container snapshot without wal") {
     }
 
     try await withTempPath { path in
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             let container = try storage.container(for: User.self)
             try container.insert(User(name: "first"))
@@ -168,20 +172,18 @@ test("container snapshot without wal") {
 
         let containerPath = try path.appending("User")
         let snapshot = try File.Name("snapshot")
-        expect(File.isExists(name: snapshot, at: containerPath))
+        #expect(File.isExists(name: snapshot, at: containerPath))
 
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             try storage.register(User.self)
             try await storage.restore()
 
             let users = try storage.container(for: User.self)
-            expect(users.count == 0)
+            #expect(users.count == 0)
         }
     }
 }
-
-await run()
 
 // MARK: utils
 

@@ -1,4 +1,4 @@
-import Test
+import Testing
 import IPC
 import Event
 import Stream
@@ -8,36 +8,10 @@ import MessagePack
 
 @testable import Server
 
-struct Test: Codable, Equatable, Entity {
-    let id: String
-    let name: String
-}
-
-func createStorage(at path: Path) async throws -> SharedStorage {
-    let storage = try Storage(at: path)
-    let container = try storage.container(for: Test.self)
-    try container.insert(Test(id: "1", name: "test"))
-
-    let shared = SharedStorage(for: storage)
-
-    struct Arguments: Decodable {
-        let username: String
-    }
-
-    await shared.registerProcedure(
-        name: "test",
-        arguments: Arguments.self,
-        requires: Test.self
-    ) { arguments, _ in
-        let name = arguments.username
-        return container.first(where: \.name, equals: name)
-    }
-    return shared
-}
-
-test("BinaryProtocol") {
+@Test("BinaryProtocol")
+func binaryProtocol() async throws {
     Task {
-        await scope {
+        await #expect(throws: Never.self) {
             try await withTempPath { path in
                 let storage = try await createStorage(at: path)
 
@@ -58,12 +32,12 @@ test("BinaryProtocol") {
                 let response = try await BinaryProtocol.Response
                     .decode(from: input)
                 guard case .input(let stream) = response else {
-                    fail("invalid response")
+                    throw Error.invalidResponse
                     return
                 }
                 let user = try await MessagePack.decode(Test.self, from: stream)
-                expect(user.id == "1")
-                expect(user.name == "test")
+                #expect(user.id == "1")
+                #expect(user.name == "test")
             }
         }
 
@@ -73,11 +47,12 @@ test("BinaryProtocol") {
     await loop.run()
 }
 
-test("BinaryFullStack") {
+@Test("BinaryFullStack")
+func binaryFullStack() async throws {
     let condition = Condition()
 
     Task {
-        await scope {
+        await #expect(throws: Never.self) {
             try await withTempPath { path in
                 let storage = try await createStorage(at: path)
 
@@ -96,7 +71,7 @@ test("BinaryFullStack") {
     Task {
         await condition.wait()
 
-        await scope {
+        await #expect(throws: Never.self) {
             let client = TCP.Client(host: "127.0.0.1", port: 3003)
             let networkStream = try await client.connect()
             let stream = BufferedStream(baseStream: networkStream)
@@ -110,11 +85,11 @@ test("BinaryFullStack") {
             let response = try await BinaryProtocol.Response
                 .decode(from: stream)
             guard case .input(let stream) = response else {
-                fail("invalid response")
+                throw Error.invalidResponse
                 return
             }
             let user = try await MessagePack.decode(Test.self, from: stream)
-            expect(user == Test(id: "1", name: "test"))
+            #expect(user == Test(id: "1", name: "test"))
         }
 
         await loop.terminate()
@@ -122,5 +97,3 @@ test("BinaryFullStack") {
 
     await loop.run()
 }
-
-await run()

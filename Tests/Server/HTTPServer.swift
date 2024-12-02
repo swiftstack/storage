@@ -1,4 +1,4 @@
-import Test
+import Testing
 import IPC
 import HTTP
 import Event
@@ -6,35 +6,10 @@ import FileSystem
 
 @testable import Server
 
-struct Test: Codable, Equatable, Entity {
-    let id: String
-    let name: String
-}
-
-func createStorage(at path: Path) async throws -> SharedStorage {
-    let storage = try Storage(at: path)
-    let container = try storage.container(for: Test.self)
-    try container.insert(Test(id: "1", name: "test"))
-
-    struct Arguments: Decodable {
-        let username: String
-    }
-
-    let shared = SharedStorage(for: storage)
-    await shared.registerProcedure(
-        name: "test",
-        arguments: Arguments.self,
-        requires: Test.self
-    ) { arguments, container in
-        let name = arguments.username
-        return container.first(where: \.name, equals: name)
-    }
-    return shared
-}
-
-test("HTTPHandler") {
+@Test("HTTPHandler")
+func httpHandler() async throws {
     Task {
-        await scope {
+        await #expect(throws: Never.self) {
             try await withTempPath { path in
                 let storage = try await createStorage(at: path)
 
@@ -49,10 +24,10 @@ test("HTTPHandler") {
                     request: request,
                     function: "test")
                 let body = try await response.readBody(as: UTF8.self)
-                expect(body == "{\"id\":\"1\",\"name\":\"test\"}")
+                #expect(body == "{\"id\":\"1\",\"name\":\"test\"}")
                 let user = try await HTTP.Coder
                     .decode(Test.self, from: response)
-                expect(user == Test(id: "1", name: "test"))
+                #expect(user == Test(id: "1", name: "test"))
             }
         }
 
@@ -62,11 +37,12 @@ test("HTTPHandler") {
     await loop.run()
 }
 
-test("HTTPFullStask") {
+@Test("HTTPFullStask")
+func httpFullStask() async throws {
     let condition = Condition()
 
     Task {
-        await scope {
+        await #expect(throws: Never.self) {
             try await withTempPath { path in
                 let storage = try await createStorage(at: path)
 
@@ -85,15 +61,15 @@ test("HTTPFullStask") {
     Task {
         await condition.wait()
 
-        await scope {
+        await #expect(throws: Never.self) {
             let client = HTTP.Client(host: "127.0.0.1", port: 4002)
             let response = try await client
                 .get(path: "/call/test?username=test")
             let body = try await response.readBody(as: UTF8.self)
-            expect(body == "{\"id\":\"1\",\"name\":\"test\"}")
+            #expect(body == "{\"id\":\"1\",\"name\":\"test\"}")
             let user = try await HTTP.Coder
                 .decode(Test.self, from: response)
-            expect(user == Test(id: "1", name: "test"))
+            #expect(user == Test(id: "1", name: "test"))
         }
 
         await loop.terminate()
@@ -101,5 +77,3 @@ test("HTTPFullStask") {
 
     await loop.run()
 }
-
-await run()

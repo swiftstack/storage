@@ -33,8 +33,6 @@ let package = Package(
         .package(
             url: "https://github.com/apple/swift-log.git",
             from: "1.0.0"),
-        .package(
-            name: "Test"),
     ],
     targets: [
         .target(
@@ -59,6 +57,13 @@ let package = Package(
                 .product(name: "JSON", package: "json"),
             ],
             swiftSettings: swift6),
+        .testTarget(
+            name: "Tests",
+            dependencies: [
+                .target(name: "Server"),
+                .target(name: "Storage"),
+            ],
+            swiftSettings: swift6),
     ]
 )
 
@@ -70,41 +75,6 @@ let swift6: [SwiftSetting] = [
     .enableUpcomingFeature("ImplicitOpenExistentials"),
     .enableUpcomingFeature("BareSlashRegexLiterals"),
 ]
-
-// MARK: - tests
-
-testTarget("Server") { test in
-    test("BinaryServer")
-    test("HTTPServer")
-    test("Server")
-}
-
-testTarget("Storage") { test in
-    test("Container")
-    test("SharedStorage")
-    test("Storage")
-    test("Persistence")
-    test("WAL")
-}
-
-func testTarget(_ target: String, task: ((String) -> Void) -> Void) {
-    task { test in addTest(target: target, name: test) }
-}
-
-func addTest(target: String, name: String) {
-    package.targets.append(
-        .executableTarget(
-            name: "Tests/\(target)/\(name)",
-            dependencies: [
-                .target(name: "Server"),
-                .target(name: "Storage"),
-                .product(name: "Event", package: "event"),
-                .product(name: "IPC", package: "ipc"),
-                .product(name: "Test", package: "test"),
-            ],
-            path: "Tests/\(target)/\(name)",
-            swiftSettings: swift6))
-}
 
 // MARK: - custom package source
 

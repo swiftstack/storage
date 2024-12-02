@@ -1,8 +1,9 @@
-import Test
+import Testing
 import FileSystem
 @testable import Storage
 
-test("wal init") {
+@Test("wal init")
+func walInit() async throws {
     struct User: Entity, Equatable {
         var id: String
         let name: String
@@ -14,7 +15,8 @@ test("wal init") {
     }
 }
 
-test("wal write") {
+@Test("wal write")
+func walWrite() async throws {
     struct User: Entity, Equatable {
         var id: String
         let name: String
@@ -28,27 +30,28 @@ test("wal write") {
             return try! File(name: "log", at: path)
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let writer = try WAL.Writer<User>(to: wal, encoder: TestCoder())
             try await writer.append(.upsert(user))
             try await writer.flush()
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let reader = try WAL.Reader<User>(from: wal, decoder: TestCoder())
             var records = [WAL.Record<User>]()
             while let next = try await reader.readNext() {
                 records.append(next)
             }
-            expect(records.count == 1)
+            #expect(records.count == 1)
             if let record = records.first {
-                expect(record == .upsert(user))
+                #expect(record == .upsert(user))
             }
         }
     }
 }
 
-test("wal restore") {
+@Test("wal restore")
+func walRestore() async throws {
     struct User: Entity, Equatable {
         let id: Int
         let name: String
@@ -70,7 +73,7 @@ test("wal restore") {
             return try! File(name: "log", at: path)
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let writer = try WAL.Writer<User>(to: wal, encoder: TestCoder())
             for record in records {
                 try await writer.append(record)
@@ -78,18 +81,16 @@ test("wal restore") {
             try await writer.flush()
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let reader = try WAL.Reader<User>(from: wal, decoder: TestCoder())
             var records = [WAL.Record<User>]()
             while let next = try await reader.readNext() {
                 records.append(next)
             }
-            expect(records.count == 4)
+            #expect(records.count == 4)
             if records.count == 4 {
-                expect(records[0] == .upsert(user))
+                #expect(records[0] == .upsert(user))
             }
         }
     }
 }
-
-await run()

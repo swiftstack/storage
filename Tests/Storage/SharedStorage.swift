@@ -1,23 +1,18 @@
-import Test
+import Testing
 import Event
 import FileSystem
 
 @testable import Storage
 
-test("init") {
-    try await withTempPath { path in
-        _ = try Storage(at: path)
-    }
-}
-
-test("SharedStorage") {
+@Test("SharedStorage")
+func sharedStorage() async throws {
     struct Counter: Codable, Equatable, Entity {
         let id: String
         var value: Int
     }
 
     try await withTempPath { path in
-        await scope {
+        await #expect(throws: Never.self) {
             let storage = try Storage(at: path)
             let container = try storage.container(for: Counter.self)
             try container.insert(Counter(id: "counter", value: 0))
@@ -44,29 +39,19 @@ test("SharedStorage") {
             }
 
             Task {
-                await scope {
-                    let result = try await shared.call("increment")
-                    guard let counter = result as? Counter else {
-                        fail()
-                        return
-                    }
-                    expect(counter == Counter(id: "counter", value: 1))
-                }
+                let result = try await shared.call("increment")
+                let counter = try #require(result as? Counter)
+                #expect(counter == Counter(id: "counter", value: 1))
             }
 
-            await Task {
-                await scope {
-                    let result = try await shared.call("increment")
-                    guard let counter = result as? Counter else {
-                        fail()
-                        return
-                    }
-                    expect(counter == Counter(id: "counter", value: 2))
-                }
+            try await Task {
+                let result = try await shared.call("increment")
+                let counter = try #require(result as? Counter)
+                #expect(counter == Counter(id: "counter", value: 2))
             }.value
         }
 
-        await scope {
+        await #expect(throws: Never.self) {
             let walDirectory = try path.appending("Counter")
             let walFile = try File(name: "log", at: walDirectory)
             let reader = try WAL.Reader<Counter>(
@@ -76,10 +61,8 @@ test("SharedStorage") {
             while let record = try await reader.readNext() {
                 records.append(record)
             }
-            expect(records.count == 1)
-            expect(records == [.upsert(.init(id: "counter", value: 2))])
+            #expect(records.count == 1)
+            #expect(records == [.upsert(.init(id: "counter", value: 2))])
         }
     }
 }
-
-await run()
