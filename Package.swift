@@ -9,9 +9,6 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "Server",
-            targets: ["Server"]),
-        .library(
             name: "Storage",
             targets: ["Storage"]),
     ],
@@ -27,23 +24,10 @@ let package = Package(
         .package(
             name: "JSON"),
         .package(
-            name: "HTTP"),
-        .package(
             url: "https://github.com/apple/swift-log.git",
             from: "1.0.0"),
     ],
     targets: [
-        .target(
-            name: "Server",
-            dependencies: [
-                .target(name: "Storage"),
-                .product(name: "Event", package: "event"),
-                .product(name: "FileSystem", package: "filesystem"),
-                .product(name: "MessagePack", package: "messagepack"),
-                .product(name: "HTTP", package: "http"),
-                .product(name: "Logging", package: "swift-log"),
-            ],
-            swiftSettings: swift6),
         .target(
             name: "Storage",
             dependencies: [
@@ -56,7 +40,6 @@ let package = Package(
         .testTarget(
             name: "Tests",
             dependencies: [
-                .target(name: "Server"),
                 .target(name: "Storage"),
             ],
             swiftSettings: swift6),
