@@ -32,6 +32,9 @@ let package = Package(
                 .product(name: "IPC", package: "ipc"),
                 .product(name: "FileSystem", package: "filesystem"),
                 .product(name: "MessagePack", package: "messagepack"),
+            ],
+            swiftSettings: [
+                .treatWarning("EmbeddedRestrictions", as: .error)
             ]),
         .testTarget(
             name: "Tests",
